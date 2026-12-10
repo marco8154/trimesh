@@ -313,6 +313,19 @@ class PlyTest(g.unittest.TestCase):
             == mesh.metadata["_ply_raw"]["face"]["data"]["face_type"]
         ).all()
 
+    def test_single_face_texcoord(self):
+        # a single face with two list properties
+        text = (
+            "ply\nformat ascii 1.0\nelement vertex 3\n"
+            + "property float x\nproperty float y\nproperty float z\n"
+            + "element face 1\nproperty list uchar int vertex_indices\n"
+            + "property list uchar float texcoord\nend_header\n"
+            + "0 0 0\n1 0 0\n0 1 0\n3 0 1 2 6 0 0 1 0 0 1\n"
+        )
+        m = g.trimesh.load(g.io.BytesIO(text.encode()), file_type="ply")
+        assert m.faces.shape == (1, 3)
+        assert g.np.allclose(m.visual.uv, [[0, 0], [1, 0], [0, 1]])
+
     def test_point_uv(self):
         # points with UV coordinates
         # TODO shouldn't they be saved as a vertex attribute or something

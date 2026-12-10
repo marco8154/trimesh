@@ -806,7 +806,7 @@ def _load_element_different(properties, data):
     # squeeze and convert any clean 2D arrays
     squeeze.update(
         {
-            k: v.squeeze().astype(edata[k][0].dtype)
+            k: (v[:, 0] if v.shape[1] == 1 else v).astype(edata[k][0].dtype)
             for k, v in squeeze.items()
             if len(v.shape) == 2
         }
